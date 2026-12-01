@@ -8,24 +8,38 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 
-// The line. The cat is sorry about the coffee the way a cat is sorry
-// about anything: it is not, and the sunbeam needed the keyboard.
-const LINE: string =
-  "I am sorry about the coffee, which my paws tipped onto the keyboard so the sunbeam could finally reach my whiskers.";
+// The line is assembled from named parts so each clause of the
+// apology reads on its own. The parts join into one sentence; the
+// cat is sorry about the coffee the way a cat is sorry about
+// anything: it is not, and the sunbeam needed the keyboard.
+const APOLOGY: string = "I am sorry about the coffee, ";
+const SPILL: string = "which my paws tipped onto the keyboard ";
+const PAYOFF: string = "so the sunbeam could finally reach my whiskers.";
+const LINE: string = APOLOGY + SPILL + PAYOFF;
 
 // A valid entry is one sentence of 1-200 characters: exactly one
 // sentence-ending mark, sitting at the very end, and no line breaks.
+// It must also be clean text: no double spaces, no leading or
+// trailing whitespace, and no more than 200 bytes on disk.
 function isSingleSentence(text: string): boolean {
-  const trimmed: string = text.trim();
-  if (trimmed.length < 1 || trimmed.length > 200) {
+  if (text !== text.trim()) {
     return false;
   }
-  if (trimmed.includes("\n") || trimmed.includes("\r")) {
+  if (text.length < 1 || text.length > 200) {
     return false;
   }
-  const marks: RegExpMatchArray | null = trimmed.match(/[.!?]/g);
+  if (Buffer.byteLength(text, "utf8") > 200) {
+    return false;
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    return false;
+  }
+  if (text.includes("  ")) {
+    return false;
+  }
+  const marks: RegExpMatchArray | null = text.match(/[.!?]/g);
   const markCount: number = marks === null ? 0 : marks.length;
-  return markCount === 1 && trimmed.endsWith(".");
+  return markCount === 1 && text.endsWith(".");
 }
 
 if (!isSingleSentence(LINE)) {
